@@ -1,0 +1,481 @@
+{
+  "version": "44.0.0",
+  "artifacts": {
+    "BedrockDashboardStack.assets": {
+      "type": "cdk:asset-manifest",
+      "properties": {
+        "file": "BedrockDashboardStack.assets.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+      }
+    },
+    "BedrockDashboardStack": {
+      "type": "aws:cloudformation:stack",
+      "environment": "aws://137609829856/us-east-1",
+      "properties": {
+        "templateFile": "BedrockDashboardStack.template.json",
+        "terminationProtection": false,
+        "tags": {
+          "ManagedBy": "CDK",
+          "Project": "BedrockDashboard"
+        },
+        "validateOnSynth": false,
+        "assumeRoleArn": "arn:${AWS::Partition}:iam::137609829856:role/cdk-hnb659fds-deploy-role-137609829856-us-east-1",
+        "cloudFormationExecutionRoleArn": "arn:${AWS::Partition}:iam::137609829856:role/cdk-hnb659fds-cfn-exec-role-137609829856-us-east-1",
+        "stackTemplateAssetObjectUrl": "s3://cdk-hnb659fds-assets-137609829856-us-east-1/a112c98d234f63ed48fdff07388a8ddd9c46c0b30f4a551c38633e6720f9746f.json",
+        "requiresBootstrapStackVersion": 6,
+        "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version",
+        "additionalDependencies": [
+          "BedrockDashboardStack.assets"
+        ],
+        "lookupRole": {
+          "arn": "arn:${AWS::Partition}:iam::137609829856:role/cdk-hnb659fds-lookup-role-137609829856-us-east-1",
+          "requiresBootstrapStackVersion": 8,
+          "bootstrapStackVersionSsmParameter": "/cdk-bootstrap/hnb659fds/version"
+        }
+      },
+      "dependencies": [
+        "BedrockDashboardStack.assets"
+      ],
+      "metadata": {
+        "/BedrockDashboardStack": [
+          {
+            "type": "aws:cdk:stack-tags",
+            "data": [
+              {
+                "Key": "ManagedBy",
+                "Value": "CDK"
+              },
+              {
+                "Key": "Project",
+                "Value": "BedrockDashboard"
+              }
+            ]
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLogBucket": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "bucketName": "*",
+              "removalPolicy": "retain",
+              "lifecycleRules": [
+                {
+                  "transitions": "*"
+                }
+              ]
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "addLifecycleRule": [
+                {
+                  "transitions": "*"
+                },
+                "*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLogBucket/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockLogBucketA7010013"
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucket": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "bucketName": "*",
+              "removalPolicy": "destroy",
+              "autoDeleteObjects": true,
+              "lifecycleRules": [
+                {}
+              ]
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "addLifecycleRule": [
+                {},
+                "*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucket/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AthenaResultsBucket879938FA"
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucket/Policy": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "bucket": "*"
+            }
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucket/Policy/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AthenaResultsBucketPolicyD63DEF63"
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucket/AutoDeleteObjectsCustomResource": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": "*"
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucket/AutoDeleteObjectsCustomResource/Default": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AthenaResultsBucketAutoDeleteObjectsCustomResourceD2206C34"
+          }
+        ],
+        "/BedrockDashboardStack/Custom::S3AutoDeleteObjectsCustomResourceProvider": [
+          {
+            "type": "aws:cdk:is-custom-resource-handler-customResourceProvider",
+            "data": true
+          }
+        ],
+        "/BedrockDashboardStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+          }
+        ],
+        "/BedrockDashboardStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLogsDatabase": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockLogsDatabase"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockInvocationsTable": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockInvocationsTable"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockMessagesTable": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockMessagesTable"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockAthenaWorkgroup": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockAthenaWorkgroup"
+          }
+        ],
+        "/BedrockDashboardStack/AnalyticsViewQuery": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AnalyticsViewQuery"
+          }
+        ],
+        "/BedrockDashboardStack/ConversationViewQuery": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ConversationViewQuery"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfigRole": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "assumedBy": {
+                "principalAccount": "*",
+                "assumeRoleAction": "*"
+              },
+              "managedPolicies": [
+                {
+                  "managedPolicyArn": "*"
+                }
+              ],
+              "inlinePolicies": "*"
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "attachInlinePolicy": [
+                "*"
+              ]
+            }
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfigRole/ImportBedrockLoggingConfigRole": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": "*"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfigRole/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockLoggingConfigRoleECE52325"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfig/Provider": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "uuid": "*",
+              "lambdaPurpose": "*",
+              "memorySize": "*",
+              "timeout": "*",
+              "role": "*",
+              "logGroup": "*",
+              "functionName": "*",
+              "vpc": "*",
+              "vpcSubnets": "*",
+              "code": "*",
+              "handler": "*",
+              "runtime": "*"
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "addMetadata": [
+                "*",
+                true
+              ]
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "addMetadata": [
+                "*",
+                "*"
+              ]
+            }
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfig/Resource": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": "*"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfig/Resource/Default": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockLoggingConfigD41391FD"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfig/CustomResourcePolicy": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "statements": "*"
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "addStatements": [
+                {}
+              ]
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "addStatements": [
+                {}
+              ]
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "attachToRole": [
+                "*"
+              ]
+            }
+          },
+          {
+            "type": "aws:cdk:analytics:method",
+            "data": {
+              "attachToRole": [
+                "*"
+              ]
+            }
+          }
+        ],
+        "/BedrockDashboardStack/BedrockLoggingConfig/CustomResourcePolicy/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockLoggingConfigCustomResourcePolicyC938526B"
+          }
+        ],
+        "/BedrockDashboardStack/AWS679f53fac002430cb0da5b7982bd2287": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "memorySize": "*",
+              "timeout": "*",
+              "role": "*",
+              "logGroup": "*",
+              "functionName": "*",
+              "vpc": "*",
+              "vpcSubnets": "*",
+              "code": "*",
+              "handler": "*",
+              "runtime": "*"
+            }
+          },
+          {
+            "type": "aws:cdk:is-custom-resource-handler-singleton",
+            "data": true
+          },
+          {
+            "type": "aws:cdk:is-custom-resource-handler-runtime-family",
+            "data": 0
+          }
+        ],
+        "/BedrockDashboardStack/AWS679f53fac002430cb0da5b7982bd2287/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AWS679f53fac002430cb0da5b7982bd22872D164C4C"
+          }
+        ],
+        "/BedrockDashboardStack/AWS679f53fac002430cb0da5b7982bd2287/LogGroup": [
+          {
+            "type": "aws:cdk:analytics:construct",
+            "data": {
+              "logGroupName": "*"
+            }
+          }
+        ],
+        "/BedrockDashboardStack/AWS679f53fac002430cb0da5b7982bd2287/LogGroup/Resource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AWS679f53fac002430cb0da5b7982bd2287LogGroup449FB7C2"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockAthenaDataSource": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockAthenaDataSource"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockAnalyticsDataset": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockAnalyticsDataset"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockInvocationsDataset": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockInvocationsDataset"
+          }
+        ],
+        "/BedrockDashboardStack/BedrockConversationsDataset": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BedrockConversationsDataset"
+          }
+        ],
+        "/BedrockDashboardStack/AnalyticsRefreshSchedule": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AnalyticsRefreshSchedule"
+          }
+        ],
+        "/BedrockDashboardStack/InvocationsRefreshSchedule": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "InvocationsRefreshSchedule"
+          }
+        ],
+        "/BedrockDashboardStack/ConversationsRefreshSchedule": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "ConversationsRefreshSchedule"
+          }
+        ],
+        "/BedrockDashboardStack/LogBucketName": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "LogBucketName"
+          }
+        ],
+        "/BedrockDashboardStack/AthenaResultsBucketName": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AthenaResultsBucketName"
+          }
+        ],
+        "/BedrockDashboardStack/GlueDatabaseName": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "GlueDatabaseName"
+          }
+        ],
+        "/BedrockDashboardStack/AthenaWorkgroupName": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "AthenaWorkgroupName"
+          }
+        ],
+        "/BedrockDashboardStack/QuickSightDataSourceId": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "QuickSightDataSourceId"
+          }
+        ],
+        "/BedrockDashboardStack/PostDeploymentInstructions": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "PostDeploymentInstructions"
+          }
+        ],
+        "/BedrockDashboardStack/CDKMetadata/Default": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CDKMetadata"
+          }
+        ],
+        "/BedrockDashboardStack/BootstrapVersion": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "BootstrapVersion"
+          }
+        ],
+        "/BedrockDashboardStack/CheckBootstrapVersion": [
+          {
+            "type": "aws:cdk:logicalId",
+            "data": "CheckBootstrapVersion"
+          }
+        ]
+      },
+      "displayName": "BedrockDashboardStack"
+    },
+    "Tree": {
+      "type": "cdk:tree",
+      "properties": {
+        "file": "tree.json"
+      }
+    }
+  },
+  "minimumCliVersion": "2.1020.0"
+}

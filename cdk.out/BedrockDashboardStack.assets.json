@@ -1,0 +1,51 @@
+{
+  "version": "44.0.0",
+  "files": {
+    "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6": {
+      "displayName": "BedrockDashboardStack/Custom::S3AutoDeleteObjectsCustomResourceProvider Code",
+      "source": {
+        "path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "137609829856-us-east-1": {
+          "bucketName": "cdk-hnb659fds-assets-137609829856-us-east-1",
+          "objectKey": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::137609829856:role/cdk-hnb659fds-file-publishing-role-137609829856-us-east-1"
+        }
+      }
+    },
+    "c099eb4e32cbf1c3da9c45a3b280efe2bed38d27d74aa72702b67d86d1b52354": {
+      "displayName": "AWS679f53fac002430cb0da5b7982bd2287/Code",
+      "source": {
+        "path": "asset.c099eb4e32cbf1c3da9c45a3b280efe2bed38d27d74aa72702b67d86d1b52354",
+        "packaging": "zip"
+      },
+      "destinations": {
+        "137609829856-us-east-1": {
+          "bucketName": "cdk-hnb659fds-assets-137609829856-us-east-1",
+          "objectKey": "c099eb4e32cbf1c3da9c45a3b280efe2bed38d27d74aa72702b67d86d1b52354.zip",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::137609829856:role/cdk-hnb659fds-file-publishing-role-137609829856-us-east-1"
+        }
+      }
+    },
+    "a112c98d234f63ed48fdff07388a8ddd9c46c0b30f4a551c38633e6720f9746f": {
+      "displayName": "BedrockDashboardStack Template",
+      "source": {
+        "path": "BedrockDashboardStack.template.json",
+        "packaging": "file"
+      },
+      "destinations": {
+        "137609829856-us-east-1": {
+          "bucketName": "cdk-hnb659fds-assets-137609829856-us-east-1",
+          "objectKey": "a112c98d234f63ed48fdff07388a8ddd9c46c0b30f4a551c38633e6720f9746f.json",
+          "region": "us-east-1",
+          "assumeRoleArn": "arn:${AWS::Partition}:iam::137609829856:role/cdk-hnb659fds-file-publishing-role-137609829856-us-east-1"
+        }
+      }
+    }
+  },
+  "dockerImages": {}
+}

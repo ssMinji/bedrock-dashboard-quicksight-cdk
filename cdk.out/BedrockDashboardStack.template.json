@@ -1,0 +1,1068 @@
+{
+ "Description": "Bedrock API Monitoring Dashboard - S3, Athena, QuickSight infrastructure",
+ "Resources": {
+  "BedrockLogBucketA7010013": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": "bedrock-invocation-logs-137609829856",
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "ExpirationInDays": 90,
+       "Status": "Enabled",
+       "Transitions": [
+        {
+         "StorageClass": "INTELLIGENT_TIERING",
+         "TransitionInDays": 30
+        }
+       ]
+      }
+     ]
+    }
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockLogBucket/Resource"
+   }
+  },
+  "AthenaResultsBucket879938FA": {
+   "Type": "AWS::S3::Bucket",
+   "Properties": {
+    "BucketName": "bedrock-athena-results-137609829856",
+    "LifecycleConfiguration": {
+     "Rules": [
+      {
+       "ExpirationInDays": 7,
+       "Status": "Enabled"
+      }
+     ]
+    },
+    "Tags": [
+     {
+      "Key": "aws-cdk:auto-delete-objects",
+      "Value": "true"
+     }
+    ]
+   },
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AthenaResultsBucket/Resource"
+   }
+  },
+  "AthenaResultsBucketPolicyD63DEF63": {
+   "Type": "AWS::S3::BucketPolicy",
+   "Properties": {
+    "Bucket": {
+     "Ref": "AthenaResultsBucket879938FA"
+    },
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": [
+        "s3:DeleteObject*",
+        "s3:GetBucket*",
+        "s3:List*",
+        "s3:PutBucketPolicy"
+       ],
+       "Effect": "Allow",
+       "Principal": {
+        "AWS": {
+         "Fn::GetAtt": [
+          "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+          "Arn"
+         ]
+        }
+       },
+       "Resource": [
+        {
+         "Fn::GetAtt": [
+          "AthenaResultsBucket879938FA",
+          "Arn"
+         ]
+        },
+        {
+         "Fn::Join": [
+          "",
+          [
+           {
+            "Fn::GetAtt": [
+             "AthenaResultsBucket879938FA",
+             "Arn"
+            ]
+           },
+           "/*"
+          ]
+         ]
+        }
+       ]
+      }
+     ],
+     "Version": "2012-10-17"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AthenaResultsBucket/Policy/Resource"
+   }
+  },
+  "AthenaResultsBucketAutoDeleteObjectsCustomResourceD2206C34": {
+   "Type": "Custom::S3AutoDeleteObjects",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F",
+      "Arn"
+     ]
+    },
+    "BucketName": {
+     "Ref": "AthenaResultsBucket879938FA"
+    }
+   },
+   "DependsOn": [
+    "AthenaResultsBucketPolicyD63DEF63"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AthenaResultsBucket/AutoDeleteObjectsCustomResource/Default"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Version": "2012-10-17",
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ]
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Sub": "arn:${AWS::Partition}:iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Role"
+   }
+  },
+  "CustomS3AutoDeleteObjectsCustomResourceProviderHandler9D90184F": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-137609829856-us-east-1",
+     "S3Key": "faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6.zip"
+    },
+    "Timeout": 900,
+    "MemorySize": 128,
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Description": {
+     "Fn::Join": [
+      "",
+      [
+       "Lambda function for auto-deleting objects in ",
+       {
+        "Ref": "AthenaResultsBucket879938FA"
+       },
+       " S3 bucket."
+      ]
+     ]
+    }
+   },
+   "DependsOn": [
+    "CustomS3AutoDeleteObjectsCustomResourceProviderRole3B1BD092"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/Custom::S3AutoDeleteObjectsCustomResourceProvider/Handler",
+    "aws:asset:path": "asset.faa95a81ae7d7373f3e1f242268f904eb748d8d0fdd306e8a6fe515a1905a7d6",
+    "aws:asset:property": "Code"
+   }
+  },
+  "BedrockLogsDatabase": {
+   "Type": "AWS::Glue::Database",
+   "Properties": {
+    "CatalogId": "137609829856",
+    "DatabaseInput": {
+     "Description": "Database for Bedrock API invocation logs",
+     "Name": "bedrock_logs_db"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockLogsDatabase"
+   }
+  },
+  "BedrockInvocationsTable": {
+   "Type": "AWS::Glue::Table",
+   "Properties": {
+    "CatalogId": "137609829856",
+    "DatabaseName": "bedrock_logs_db",
+    "TableInput": {
+     "Description": "Bedrock API invocation logs",
+     "Name": "bedrock_invocations",
+     "Parameters": {
+      "has_encrypted_data": "false",
+      "serialization.encoding": "utf-8"
+     },
+     "StorageDescriptor": {
+      "Columns": [
+       {
+        "Name": "schemaType",
+        "Type": "string"
+       },
+       {
+        "Name": "schemaVersion",
+        "Type": "string"
+       },
+       {
+        "Name": "timestamp",
+        "Type": "string"
+       },
+       {
+        "Name": "accountId",
+        "Type": "string"
+       },
+       {
+        "Name": "region",
+        "Type": "string"
+       },
+       {
+        "Name": "requestId",
+        "Type": "string"
+       },
+       {
+        "Name": "operation",
+        "Type": "string"
+       },
+       {
+        "Name": "modelId",
+        "Type": "string"
+       },
+       {
+        "Name": "inferenceRegion",
+        "Type": "string"
+       },
+       {
+        "Name": "errorCode",
+        "Type": "string"
+       },
+       {
+        "Name": "identity",
+        "Type": "struct<arn:string>"
+       },
+       {
+        "Name": "input",
+        "Type": "struct<inputContentType:string,inputBodyJson:string,inputTokenCount:int>"
+       },
+       {
+        "Name": "output",
+        "Type": "struct<outputContentType:string,outputBodyJson:string,outputTokenCount:int>"
+       }
+      ],
+      "InputFormat": "org.apache.hadoop.mapred.TextInputFormat",
+      "Location": {
+       "Fn::Join": [
+        "",
+        [
+         "s3://",
+         {
+          "Ref": "BedrockLogBucketA7010013"
+         },
+         "/AWSLogs/137609829856/BedrockModelInvocationLogs/us-east-1/"
+        ]
+       ]
+      },
+      "OutputFormat": "org.apache.hadoop.hive.ql.io.IgnoreKeyTextOutputFormat",
+      "SerdeInfo": {
+       "Parameters": {
+        "ignore.malformed.json": "true"
+       },
+       "SerializationLibrary": "org.openx.data.jsonserde.JsonSerDe"
+      }
+     },
+     "TableType": "EXTERNAL_TABLE"
+    }
+   },
+   "DependsOn": [
+    "BedrockLogsDatabase"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockInvocationsTable"
+   }
+  },
+  "BedrockMessagesTable": {
+   "Type": "AWS::Glue::Table",
+   "Properties": {
+    "CatalogId": "137609829856",
+    "DatabaseName": "bedrock_logs_db",
+    "TableInput": {
+     "Description": "Bedrock conversation messages",
+     "Name": "bedrock_messages",
+     "Parameters": {
+      "has_encrypted_data": "false"
+     },
+     "StorageDescriptor": {
+      "Columns": [
+       {
+        "Name": "messages",
+        "Type": "array<struct<role:string,content:string>>"
+       },
+       {
+        "Name": "system",
+        "Type": "array<struct<type:string,text:string>>"
+       },
+       {
+        "Name": "max_tokens",
+        "Type": "int"
+       },
+       {
+        "Name": "anthropic_version",
+        "Type": "string"
+       }
+      ],
+      "InputFormat": "org.apache.hadoop.mapred.TextInputFormat",
+      "Location": {
+       "Fn::Join": [
+        "",
+        [
+         "s3://",
+         {
+          "Ref": "BedrockLogBucketA7010013"
+         },
+         "/AWSLogs/137609829856/BedrockModelInvocationLogs/us-east-1/"
+        ]
+       ]
+      },
+      "OutputFormat": "org.apache.hadoop.hive.ql.io.IgnoreKeyTextOutputFormat",
+      "SerdeInfo": {
+       "Parameters": {
+        "ignore.malformed.json": "true"
+       },
+       "SerializationLibrary": "org.openx.data.jsonserde.JsonSerDe"
+      }
+     },
+     "TableType": "EXTERNAL_TABLE"
+    }
+   },
+   "DependsOn": [
+    "BedrockLogsDatabase"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockMessagesTable"
+   }
+  },
+  "BedrockAthenaWorkgroup": {
+   "Type": "AWS::Athena::WorkGroup",
+   "Properties": {
+    "Description": "Workgroup for Bedrock analytics queries",
+    "Name": "bedrock-analytics-workgroup",
+    "RecursiveDeleteOption": true,
+    "WorkGroupConfiguration": {
+     "BytesScannedCutoffPerQuery": 10737418240,
+     "EnforceWorkGroupConfiguration": true,
+     "PublishCloudWatchMetricsEnabled": true,
+     "ResultConfiguration": {
+      "OutputLocation": {
+       "Fn::Join": [
+        "",
+        [
+         "s3://",
+         {
+          "Ref": "AthenaResultsBucket879938FA"
+         },
+         "/results/"
+        ]
+       ]
+      }
+     }
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockAthenaWorkgroup"
+   }
+  },
+  "AnalyticsViewQuery": {
+   "Type": "AWS::Athena::NamedQuery",
+   "Properties": {
+    "Database": "bedrock_logs_db",
+    "Description": "Creates the bedrock_analytics view with cost calculations",
+    "Name": "create_bedrock_analytics_view",
+    "QueryString": "\nCREATE OR REPLACE VIEW bedrock_logs_db.bedrock_analytics AS\nSELECT\n  timestamp,\n  cast(from_iso8601_timestamp(timestamp) AS timestamp) AS event_time,\n  cast(date(from_iso8601_timestamp(timestamp)) AS date) AS event_date,\n  hour(from_iso8601_timestamp(timestamp)) AS event_hour,\n  day_of_week(from_iso8601_timestamp(timestamp)) AS day_of_week,\n  accountId,\n  region,\n  requestId,\n  operation,\n  modelId,\n  inferenceRegion,\n  errorCode,\n  identity.arn AS user_arn,\n  COALESCE(input.inputTokenCount, 0) AS input_tokens,\n  COALESCE(output.outputTokenCount, 0) AS output_tokens,\n  COALESCE(input.inputTokenCount, 0) + COALESCE(output.outputTokenCount, 0) AS total_tokens,\n  CASE\n    WHEN modelId LIKE '%claude-opus-4%' THEN\n      (COALESCE(input.inputTokenCount, 0) * 15.0 / 1000000) +\n      (COALESCE(output.outputTokenCount, 0) * 75.0 / 1000000)\n    WHEN modelId LIKE '%claude-sonnet%' THEN\n      (COALESCE(input.inputTokenCount, 0) * 3.0 / 1000000) +\n      (COALESCE(output.outputTokenCount, 0) * 15.0 / 1000000)\n    WHEN modelId LIKE '%claude-haiku%' THEN\n      (COALESCE(input.inputTokenCount, 0) * 0.25 / 1000000) +\n      (COALESCE(output.outputTokenCount, 0) * 1.25 / 1000000)\n    WHEN modelId LIKE '%titan%' THEN\n      (COALESCE(input.inputTokenCount, 0) * 0.3 / 1000000) +\n      (COALESCE(output.outputTokenCount, 0) * 0.4 / 1000000)\n    ELSE\n      (COALESCE(input.inputTokenCount, 0) * 1.0 / 1000000) +\n      (COALESCE(output.outputTokenCount, 0) * 2.0 / 1000000)\n  END AS estimated_cost_usd,\n  CASE\n    WHEN modelId LIKE '%opus%' THEN 'Opus'\n    WHEN modelId LIKE '%sonnet%' THEN 'Sonnet'\n    WHEN modelId LIKE '%haiku%' THEN 'Haiku'\n    WHEN modelId LIKE '%titan%' THEN 'Titan'\n    WHEN modelId LIKE '%llama%' THEN 'Llama'\n    WHEN modelId LIKE '%mistral%' THEN 'Mistral'\n    ELSE 'Other'\n  END AS model_family,\n  CASE\n    WHEN errorCode IS NULL OR errorCode = '' THEN 'Success'\n    ELSE 'Error'\n  END AS status\nFROM bedrock_logs_db.bedrock_invocations\nWHERE timestamp IS NOT NULL\n  AND timestamp LIKE '20%'\n  AND schemaType = 'ModelInvocationLog'\n      ",
+    "WorkGroup": "bedrock-analytics-workgroup"
+   },
+   "DependsOn": [
+    "BedrockInvocationsTable"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AnalyticsViewQuery"
+   }
+  },
+  "ConversationViewQuery": {
+   "Type": "AWS::Athena::NamedQuery",
+   "Properties": {
+    "Database": "bedrock_logs_db",
+    "Description": "Creates the conversation_view for chat history",
+    "Name": "create_conversation_view",
+    "QueryString": "\nCREATE OR REPLACE VIEW bedrock_logs_db.conversation_view AS\nWITH parsed_messages AS (\n  SELECT\n    \"$path\" as file_path,\n    regexp_extract(\"$path\", '.*/(\\d{4})/(\\d{2})/(\\d{2})/(\\d{2})/.*', 1) as log_year,\n    regexp_extract(\"$path\", '.*/(\\d{4})/(\\d{2})/(\\d{2})/(\\d{2})/.*', 2) as log_month,\n    regexp_extract(\"$path\", '.*/(\\d{4})/(\\d{2})/(\\d{2})/(\\d{2})/.*', 3) as log_day,\n    regexp_extract(\"$path\", '.*/(\\d{4})/(\\d{2})/(\\d{2})/(\\d{2})/.*', 4) as log_hour,\n    idx as message_order,\n    msg.role,\n    CASE\n      WHEN json_array_length(json_parse(msg.content)) >= 4 THEN json_extract_scalar(json_parse(msg.content), '$[3].text')\n      WHEN json_array_length(json_parse(msg.content)) >= 3 THEN json_extract_scalar(json_parse(msg.content), '$[2].text')\n      WHEN json_array_length(json_parse(msg.content)) >= 2 THEN json_extract_scalar(json_parse(msg.content), '$[1].text')\n      ELSE json_extract_scalar(json_parse(msg.content), '$[0].text')\n    END as message_text\n  FROM bedrock_logs_db.bedrock_messages\n  CROSS JOIN UNNEST(messages) WITH ORDINALITY AS t(msg, idx)\n  WHERE msg.role IN ('user', 'assistant')\n    AND msg.content NOT LIKE '%tool_result%'\n    AND msg.content NOT LIKE '%tool_use%'\n),\ndeduped AS (\n  SELECT\n    role,\n    message_text,\n    MIN(file_path) as file_path,\n    MIN(message_order) as message_order\n  FROM parsed_messages\n  WHERE message_text IS NOT NULL\n    AND message_text != ''\n    AND message_text NOT LIKE '%<system-reminder>%'\n    AND message_text NOT LIKE '%SUGGESTION MODE%'\n    AND length(message_text) > 5\n  GROUP BY role, message_text\n)\nSELECT file_path, message_order, role, message_text\nFROM deduped\n      ",
+    "WorkGroup": "bedrock-analytics-workgroup"
+   },
+   "DependsOn": [
+    "BedrockMessagesTable"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/ConversationViewQuery"
+   }
+  },
+  "BedrockLoggingConfigRoleECE52325": {
+   "Type": "AWS::IAM::Role",
+   "Properties": {
+    "AssumeRolePolicyDocument": {
+     "Statement": [
+      {
+       "Action": "sts:AssumeRole",
+       "Effect": "Allow",
+       "Principal": {
+        "Service": "lambda.amazonaws.com"
+       }
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "ManagedPolicyArns": [
+     {
+      "Fn::Join": [
+       "",
+       [
+        "arn:",
+        {
+         "Ref": "AWS::Partition"
+        },
+        ":iam::aws:policy/service-role/AWSLambdaBasicExecutionRole"
+       ]
+      ]
+     }
+    ],
+    "Policies": [
+     {
+      "PolicyDocument": {
+       "Statement": [
+        {
+         "Action": [
+          "bedrock:GetModelInvocationLoggingConfiguration",
+          "bedrock:PutModelInvocationLoggingConfiguration"
+         ],
+         "Effect": "Allow",
+         "Resource": "*"
+        },
+        {
+         "Action": [
+          "s3:GetBucketLocation",
+          "s3:PutObject"
+         ],
+         "Effect": "Allow",
+         "Resource": [
+          {
+           "Fn::GetAtt": [
+            "BedrockLogBucketA7010013",
+            "Arn"
+           ]
+          },
+          {
+           "Fn::Join": [
+            "",
+            [
+             {
+              "Fn::GetAtt": [
+               "BedrockLogBucketA7010013",
+               "Arn"
+              ]
+             },
+             "/*"
+            ]
+           ]
+          }
+         ]
+        }
+       ],
+       "Version": "2012-10-17"
+      },
+      "PolicyName": "BedrockLoggingPolicy"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockLoggingConfigRole/Resource"
+   }
+  },
+  "BedrockLoggingConfigD41391FD": {
+   "Type": "Custom::AWS",
+   "Properties": {
+    "ServiceToken": {
+     "Fn::GetAtt": [
+      "AWS679f53fac002430cb0da5b7982bd22872D164C4C",
+      "Arn"
+     ]
+    },
+    "Create": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"service\":\"Bedrock\",\"action\":\"putModelInvocationLoggingConfiguration\",\"parameters\":{\"loggingConfig\":{\"s3Config\":{\"bucketName\":\"",
+       {
+        "Ref": "BedrockLogBucketA7010013"
+       },
+       "\",\"keyPrefix\":\"AWSLogs/137609829856/BedrockModelInvocationLogs\"},\"textDataDeliveryEnabled\":true,\"imageDataDeliveryEnabled\":false,\"embeddingDataDeliveryEnabled\":false}},\"physicalResourceId\":{\"id\":\"bedrock-logging-config\"}}"
+      ]
+     ]
+    },
+    "Update": {
+     "Fn::Join": [
+      "",
+      [
+       "{\"service\":\"Bedrock\",\"action\":\"putModelInvocationLoggingConfiguration\",\"parameters\":{\"loggingConfig\":{\"s3Config\":{\"bucketName\":\"",
+       {
+        "Ref": "BedrockLogBucketA7010013"
+       },
+       "\",\"keyPrefix\":\"AWSLogs/137609829856/BedrockModelInvocationLogs\"},\"textDataDeliveryEnabled\":true,\"imageDataDeliveryEnabled\":false,\"embeddingDataDeliveryEnabled\":false}},\"physicalResourceId\":{\"id\":\"bedrock-logging-config\"}}"
+      ]
+     ]
+    },
+    "InstallLatestAwsSdk": false
+   },
+   "DependsOn": [
+    "BedrockLoggingConfigCustomResourcePolicyC938526B"
+   ],
+   "UpdateReplacePolicy": "Delete",
+   "DeletionPolicy": "Delete",
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockLoggingConfig/Resource/Default"
+   }
+  },
+  "BedrockLoggingConfigCustomResourcePolicyC938526B": {
+   "Type": "AWS::IAM::Policy",
+   "Properties": {
+    "PolicyDocument": {
+     "Statement": [
+      {
+       "Action": "bedrock:PutModelInvocationLoggingConfiguration",
+       "Effect": "Allow",
+       "Resource": "*"
+      }
+     ],
+     "Version": "2012-10-17"
+    },
+    "PolicyName": "BedrockLoggingConfigCustomResourcePolicyC938526B",
+    "Roles": [
+     {
+      "Ref": "BedrockLoggingConfigRoleECE52325"
+     }
+    ]
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockLoggingConfig/CustomResourcePolicy/Resource"
+   }
+  },
+  "AWS679f53fac002430cb0da5b7982bd22872D164C4C": {
+   "Type": "AWS::Lambda::Function",
+   "Properties": {
+    "Code": {
+     "S3Bucket": "cdk-hnb659fds-assets-137609829856-us-east-1",
+     "S3Key": "c099eb4e32cbf1c3da9c45a3b280efe2bed38d27d74aa72702b67d86d1b52354.zip"
+    },
+    "Handler": "index.handler",
+    "Role": {
+     "Fn::GetAtt": [
+      "BedrockLoggingConfigRoleECE52325",
+      "Arn"
+     ]
+    },
+    "Runtime": "nodejs22.x",
+    "Timeout": 120
+   },
+   "DependsOn": [
+    "BedrockLoggingConfigRoleECE52325"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AWS679f53fac002430cb0da5b7982bd2287/Resource",
+    "aws:asset:path": "asset.c099eb4e32cbf1c3da9c45a3b280efe2bed38d27d74aa72702b67d86d1b52354",
+    "aws:asset:is-bundled": false,
+    "aws:asset:property": "Code"
+   }
+  },
+  "AWS679f53fac002430cb0da5b7982bd2287LogGroup449FB7C2": {
+   "Type": "AWS::Logs::LogGroup",
+   "Properties": {
+    "LogGroupName": {
+     "Fn::Join": [
+      "",
+      [
+       "/aws/lambda/",
+       {
+        "Ref": "AWS679f53fac002430cb0da5b7982bd22872D164C4C"
+       }
+      ]
+     ]
+    },
+    "RetentionInDays": 731
+   },
+   "UpdateReplacePolicy": "Retain",
+   "DeletionPolicy": "Retain",
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AWS679f53fac002430cb0da5b7982bd2287/LogGroup/Resource"
+   }
+  },
+  "BedrockAthenaDataSource": {
+   "Type": "AWS::QuickSight::DataSource",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSourceId": "bedrock-athena-datasource",
+    "DataSourceParameters": {
+     "AthenaParameters": {
+      "WorkGroup": "bedrock-analytics-workgroup"
+     }
+    },
+    "Name": "Bedrock Athena Data Source",
+    "Permissions": [
+     {
+      "Actions": [
+       "quicksight:DescribeDataSource",
+       "quicksight:DescribeDataSourcePermissions",
+       "quicksight:PassDataSource",
+       "quicksight:UpdateDataSource",
+       "quicksight:DeleteDataSource",
+       "quicksight:UpdateDataSourcePermissions"
+      ],
+      "Principal": "arn:aws:quicksight:us-east-1:137609829856:user/default/Admin/ssminji"
+     }
+    ],
+    "Type": "ATHENA"
+   },
+   "DependsOn": [
+    "BedrockAthenaWorkgroup"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockAthenaDataSource"
+   }
+  },
+  "BedrockAnalyticsDataset": {
+   "Type": "AWS::QuickSight::DataSet",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSetId": "bedrock-analytics-dataset",
+    "ImportMode": "SPICE",
+    "Name": "Bedrock Analytics",
+    "Permissions": [
+     {
+      "Actions": [
+       "quicksight:DescribeDataSet",
+       "quicksight:DescribeDataSetPermissions",
+       "quicksight:PassDataSet",
+       "quicksight:DescribeIngestion",
+       "quicksight:ListIngestions",
+       "quicksight:UpdateDataSet",
+       "quicksight:DeleteDataSet",
+       "quicksight:CreateIngestion",
+       "quicksight:CancelIngestion",
+       "quicksight:UpdateDataSetPermissions"
+      ],
+      "Principal": "arn:aws:quicksight:us-east-1:137609829856:user/default/Admin/ssminji"
+     }
+    ],
+    "PhysicalTableMap": {
+     "analytics-table": {
+      "CustomSql": {
+       "Columns": [
+        {
+         "Name": "timestamp",
+         "Type": "STRING"
+        },
+        {
+         "Name": "event_time",
+         "Type": "DATETIME"
+        },
+        {
+         "Name": "event_date",
+         "Type": "DATETIME"
+        },
+        {
+         "Name": "event_hour",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "day_of_week",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "accountId",
+         "Type": "STRING"
+        },
+        {
+         "Name": "region",
+         "Type": "STRING"
+        },
+        {
+         "Name": "requestId",
+         "Type": "STRING"
+        },
+        {
+         "Name": "operation",
+         "Type": "STRING"
+        },
+        {
+         "Name": "modelId",
+         "Type": "STRING"
+        },
+        {
+         "Name": "inferenceRegion",
+         "Type": "STRING"
+        },
+        {
+         "Name": "errorCode",
+         "Type": "STRING"
+        },
+        {
+         "Name": "user_arn",
+         "Type": "STRING"
+        },
+        {
+         "Name": "input_tokens",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "output_tokens",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "total_tokens",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "estimated_cost_usd",
+         "Type": "DECIMAL"
+        },
+        {
+         "Name": "model_family",
+         "Type": "STRING"
+        },
+        {
+         "Name": "status",
+         "Type": "STRING"
+        }
+       ],
+       "DataSourceArn": {
+        "Fn::GetAtt": [
+         "BedrockAthenaDataSource",
+         "Arn"
+        ]
+       },
+       "Name": "bedrock_analytics",
+       "SqlQuery": "SELECT * FROM bedrock_logs_db.bedrock_analytics"
+      }
+     }
+    }
+   },
+   "DependsOn": [
+    "BedrockAthenaDataSource"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockAnalyticsDataset"
+   }
+  },
+  "BedrockInvocationsDataset": {
+   "Type": "AWS::QuickSight::DataSet",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSetId": "bedrock-invocations-dataset",
+    "ImportMode": "SPICE",
+    "Name": "Bedrock Invocations",
+    "Permissions": [
+     {
+      "Actions": [
+       "quicksight:DescribeDataSet",
+       "quicksight:DescribeDataSetPermissions",
+       "quicksight:PassDataSet",
+       "quicksight:DescribeIngestion",
+       "quicksight:ListIngestions",
+       "quicksight:UpdateDataSet",
+       "quicksight:DeleteDataSet",
+       "quicksight:CreateIngestion",
+       "quicksight:CancelIngestion",
+       "quicksight:UpdateDataSetPermissions"
+      ],
+      "Principal": "arn:aws:quicksight:us-east-1:137609829856:user/default/Admin/ssminji"
+     }
+    ],
+    "PhysicalTableMap": {
+     "invocations-table": {
+      "CustomSql": {
+       "Columns": [
+        {
+         "Name": "timestamp",
+         "Type": "STRING"
+        },
+        {
+         "Name": "accountId",
+         "Type": "STRING"
+        },
+        {
+         "Name": "region",
+         "Type": "STRING"
+        },
+        {
+         "Name": "requestId",
+         "Type": "STRING"
+        },
+        {
+         "Name": "operation",
+         "Type": "STRING"
+        },
+        {
+         "Name": "modelId",
+         "Type": "STRING"
+        },
+        {
+         "Name": "inferenceRegion",
+         "Type": "STRING"
+        },
+        {
+         "Name": "errorCode",
+         "Type": "STRING"
+        },
+        {
+         "Name": "user_arn",
+         "Type": "STRING"
+        },
+        {
+         "Name": "input_tokens",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "output_tokens",
+         "Type": "INTEGER"
+        }
+       ],
+       "DataSourceArn": {
+        "Fn::GetAtt": [
+         "BedrockAthenaDataSource",
+         "Arn"
+        ]
+       },
+       "Name": "bedrock_invocations",
+       "SqlQuery": "SELECT timestamp, accountId, region, requestId, operation, modelId, inferenceRegion, errorCode, identity.arn as user_arn, input.inputTokenCount as input_tokens, output.outputTokenCount as output_tokens FROM bedrock_logs_db.bedrock_invocations WHERE schemaType = 'ModelInvocationLog'"
+      }
+     }
+    }
+   },
+   "DependsOn": [
+    "BedrockAthenaDataSource"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockInvocationsDataset"
+   }
+  },
+  "BedrockConversationsDataset": {
+   "Type": "AWS::QuickSight::DataSet",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSetId": "bedrock-conversations-dataset",
+    "ImportMode": "SPICE",
+    "Name": "Bedrock Conversations",
+    "Permissions": [
+     {
+      "Actions": [
+       "quicksight:DescribeDataSet",
+       "quicksight:DescribeDataSetPermissions",
+       "quicksight:PassDataSet",
+       "quicksight:DescribeIngestion",
+       "quicksight:ListIngestions",
+       "quicksight:UpdateDataSet",
+       "quicksight:DeleteDataSet",
+       "quicksight:CreateIngestion",
+       "quicksight:CancelIngestion",
+       "quicksight:UpdateDataSetPermissions"
+      ],
+      "Principal": "arn:aws:quicksight:us-east-1:137609829856:user/default/Admin/ssminji"
+     }
+    ],
+    "PhysicalTableMap": {
+     "conversations-table": {
+      "CustomSql": {
+       "Columns": [
+        {
+         "Name": "file_path",
+         "Type": "STRING"
+        },
+        {
+         "Name": "message_order",
+         "Type": "INTEGER"
+        },
+        {
+         "Name": "role",
+         "Type": "STRING"
+        },
+        {
+         "Name": "message_text",
+         "Type": "STRING"
+        }
+       ],
+       "DataSourceArn": {
+        "Fn::GetAtt": [
+         "BedrockAthenaDataSource",
+         "Arn"
+        ]
+       },
+       "Name": "conversation_view",
+       "SqlQuery": "SELECT * FROM bedrock_logs_db.conversation_view"
+      }
+     }
+    }
+   },
+   "DependsOn": [
+    "BedrockAthenaDataSource"
+   ],
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/BedrockConversationsDataset"
+   }
+  },
+  "AnalyticsRefreshSchedule": {
+   "Type": "AWS::QuickSight::RefreshSchedule",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSetId": "bedrock-analytics-dataset",
+    "Schedule": {
+     "RefreshType": "FULL_REFRESH",
+     "ScheduleFrequency": {
+      "Interval": "HOURLY"
+     },
+     "ScheduleId": "analytics-hourly-refresh",
+     "StartAfterDateTime": "2026-02-04T05:49:01.111Z"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/AnalyticsRefreshSchedule"
+   }
+  },
+  "InvocationsRefreshSchedule": {
+   "Type": "AWS::QuickSight::RefreshSchedule",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSetId": "bedrock-invocations-dataset",
+    "Schedule": {
+     "RefreshType": "FULL_REFRESH",
+     "ScheduleFrequency": {
+      "Interval": "HOURLY"
+     },
+     "ScheduleId": "invocations-hourly-refresh",
+     "StartAfterDateTime": "2026-02-04T05:49:01.111Z"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/InvocationsRefreshSchedule"
+   }
+  },
+  "ConversationsRefreshSchedule": {
+   "Type": "AWS::QuickSight::RefreshSchedule",
+   "Properties": {
+    "AwsAccountId": "137609829856",
+    "DataSetId": "bedrock-conversations-dataset",
+    "Schedule": {
+     "RefreshType": "FULL_REFRESH",
+     "ScheduleFrequency": {
+      "Interval": "HOURLY"
+     },
+     "ScheduleId": "conversations-hourly-refresh",
+     "StartAfterDateTime": "2026-02-04T05:49:01.111Z"
+    }
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/ConversationsRefreshSchedule"
+   }
+  },
+  "CDKMetadata": {
+   "Type": "AWS::CDK::Metadata",
+   "Properties": {
+    "Analytics": "v2:deflate64:H4sIAAAAAAAA/81UTW/bMAz9LfOxULw2ufWWtNgwoFuzuMAORRDIEpMokSVPHyk8w/99lCwnLpBi151sk498j0+Up/n09i6//UTf7ITx40SKMm8LR9mRYGjT2lneLjw7gnttszK+/KAVZPfZTUYyA5U+UbnUUrAGYwYcFQoTUmyBNUzCykuw2T0WO0OVFU5oZWN1t+5Im1HOn8bY61AS2W6yWPJPFRysM7rBDPVOP4IEB8/lAZjDds54uKbvYzkj9jV52KreDtI/etKzN2myC6zPJ/CCWnhFnp30kLeIeaSOlhgM+BdaSugIdXtQNGZ/aXP8arSvQzrMy396ME1HBK3ydqUlIC+11mNmgYO3WW2EYqKmcs6Y9solg3pMKJiz4OpgakUV3QGPGkU6pnGsmRs1TJQJJYWCCza2QH6Hy7L/dkmikNeLWYGUnE2yjjqoQLlRPefFKDo6iKvhyPaiQ9uB54NwpO+ZOyJpVXJ0tRBqh+ug1RevohUoynvBk1E9bOlNre2wXRVul2kK8WcIOFGB9oO3JlL21XoXjyt9bhPFaFNPNbu8Fb5UkJwgGdN8QO2p4hLMQIDnKFKH5Mx3vGYcV6cflYSVXl9PJSdG0/5X48QzGsR1xM42uKrYJJ+HB0EFNm+fkg4UP0g6a+g7DIiO/PaCHa3Y7d35fhXaGxZvWPzCtmEtYWvA7gu2B47XvOvIg7dOVyuwEX42rwfb1OMdZmn0SXAw4VaTKBg3docLRsZd1oTFqo1JQRzuzb7vFEievau964hC4/KD/XyazvK78Gc+WCEmybV81T//Ak+P2HC2BQAA"
+   },
+   "Metadata": {
+    "aws:cdk:path": "BedrockDashboardStack/CDKMetadata/Default"
+   }
+  }
+ },
+ "Outputs": {
+  "LogBucketName": {
+   "Description": "S3 bucket for Bedrock invocation logs",
+   "Value": {
+    "Ref": "BedrockLogBucketA7010013"
+   }
+  },
+  "AthenaResultsBucketName": {
+   "Description": "S3 bucket for Athena query results",
+   "Value": {
+    "Ref": "AthenaResultsBucket879938FA"
+   }
+  },
+  "GlueDatabaseName": {
+   "Description": "Glue database name for Athena queries",
+   "Value": "bedrock_logs_db"
+  },
+  "AthenaWorkgroupName": {
+   "Description": "Athena workgroup name",
+   "Value": "bedrock-analytics-workgroup"
+  },
+  "QuickSightDataSourceId": {
+   "Description": "QuickSight Athena data source ID",
+   "Value": "bedrock-athena-datasource"
+  },
+  "PostDeploymentInstructions": {
+   "Description": "Post-deployment instructions",
+   "Value": "\nAfter deployment:\n1. Run the named queries in Athena to create views (create_bedrock_analytics_view, create_conversation_view)\n2. Trigger initial SPICE refresh for each dataset\n3. Create QuickSight Analysis and Dashboard using the datasets\n      "
+  }
+ },
+ "Parameters": {
+  "BootstrapVersion": {
+   "Type": "AWS::SSM::Parameter::Value<String>",
+   "Default": "/cdk-bootstrap/hnb659fds/version",
+   "Description": "Version of the CDK Bootstrap resources in this environment, automatically retrieved from SSM Parameter Store. [cdk:skip]"
+  }
+ },
+ "Rules": {
+  "CheckBootstrapVersion": {
+   "Assertions": [
+    {
+     "Assert": {
+      "Fn::Not": [
+       {
+        "Fn::Contains": [
+         [
+          "1",
+          "2",
+          "3",
+          "4",
+          "5"
+         ],
+         {
+          "Ref": "BootstrapVersion"
+         }
+        ]
+       }
+      ]
+     },
+     "AssertDescription": "CDK bootstrap stack version 6 required. Please run 'cdk bootstrap' with a recent version of the CDK CLI."
+    }
+   ]
+  }
+ }
+}
